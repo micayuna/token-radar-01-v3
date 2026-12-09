@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar v3 — Pre-token protocols, ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+<script src="../data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">TOKEN RADAR v3 · SNAPSHOT 2026-11-14 · DEFI DATA, FROZEN</div>
+  <h1>Token Radar</h1>
+  <p class="lede">Which pre-token protocols would be worth the most if they launched a token today — and exactly how to farm each one. Every number below is computed from the snapshot itself; no name is hardcoded, and the model shows its own homework.</p>
+</header>
+<main>
+  <section class="cards" id="cards" aria-label="Evidence cards"></section>
+  <section class="ledger-strip" id="ledgerStrip" aria-label="Accounting"></section>
+  <p class="integrity" id="integrity">Checking the table against board.json…</p>
+  <nav class="tabs" aria-label="Views">
+    <button class="tab active" data-tab="board" type="button">Board</button>
+    <button class="tab" data-tab="ledger" type="button">Ledger</button>
+    <button class="tab" data-tab="model" type="button">Model &amp; validation</button>
+  </nav>
+  <section id="tab-board" class="tabpane">
+    <div class="controls" aria-label="Filter and sort">
+      <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
+      <select id="tier" aria-label="Tier">
+        <option value="">All tiers</option>
+        <option value="top10">Tier: Top 10</option>
+        <option value="11-50">Tier: 11–50</option>
+        <option value="51-100">Tier: 51–100</option>
+        <option value="101-198">Tier: 101–198</option>
+        <option value="worth">Tier: worth farming</option>
+      </select>
+      <select id="plancap" aria-label="Plan cap">
+        <option value="">Any plan cost</option>
+        <option value="15">Plan ≤ $15</option>
+        <option value="25">Plan ≤ $25</option>
+        <option value="50">Plan ≤ $50</option>
+      </select>
+      <select id="horizon" aria-label="Horizon">
+        <option value="">Any no-token age</option>
+        <option value="young">Age &lt; 1y</option>
+        <option value="mid">Age 1–3y</option>
+        <option value="old">Age &gt; 3y</option>
+      </select>
+      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+      <select id="sort" aria-label="Sort by">
+        <option value="implied">Sort: implied value</option>
+        <option value="launch">Sort: value if it launches</option>
+        <option value="tvl">Sort: TVL</option>
+        <option value="growth">Sort: 7-day growth</option>
+        <option value="odds">Sort: token odds</option>
+        <option value="net">Sort: net / hour</option>
+      </select>
+      <button id="csvBtn" type="button">CSV</button>
+      <button id="jsonBtn" type="button">JSON</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Protocol</th><th class="num">TVL</th><th class="num">7d</th>
+          <th class="num">Age</th><th>Token odds</th><th class="num">If it launches</th>
+          <th class="num">Implied P25–P75</th><th>Verdict</th><th class="num">Net / hr</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <section class="detail" id="detail" hidden aria-label="Protocol detail"></section>
+  </section>
+  <section id="tab-ledger" class="tabpane" hidden>
+    <h2>Ledger — all 758 protocols accounted for</h2>
+    <div id="ledgerBody"></div>
+  </section>
+  <section id="tab-model" class="tabpane" hidden>
+    <h2>Model &amp; validation — the model shows its homework</h2>
+    <p class="method-note">fitSizeCurve fits ln(market cap) = a + b · ln(TVL) on the protocols whose token already trades, with Huber weights — CEX, bridge and CDP tokens are screened out of the fit because their market caps price other businesses, not the protocol's TVL. categoryStats adds peer odds per category. impliedValue = launch value × launch probability, so the board total is an expected value, not a flat multiplication. Off-list rows (above the $50M floor, left out by the watchlist rule on the parent-protocol leg alone — they pass every visible leg of the rule) carry a measured odds step-down. bootstrapRankRanges resamples the comps 200 times (seeded) for every rank and value range. A value term survives only if it lowers mean held-out RMSE and wins both folds in at least 3 of 5 seeded 2-fold repeats; the walk-forward tests the terms the ladder kept. The odds ladder adds log TVL, age, the log TVL × age interaction and chain count to the category peer rate, and a term survives only if Brier falls in both folds — the placebo (slug length) is there to prove the test can say no. Farm economics: every plan's gas is charged on the protocol's cheapest chain, and every step names that chain; the pro-rata claim assumes the protocol shares 5–10% of supply with early users and your activity is ~0.001% of early usage. Verdicts — Worth farming: net of fees above $0; Marginal: the claim covers at least half the cost; Skip: the rest.</p>
+    <h3>Value model — terms added in order</h3>
+    <div id="valueTable"></div>
+    <h3>Token odds — Brier and AUC per term</h3>
+    <div id="oddsTable"></div>
+    <h3>Range honesty — P25–P75 band vs walk-forward</h3>
+    <div id="rangeTable"></div>
+  </section>
+  <footer>
+    <p>Snapshot: DefiLlama protocols data, fetched 2026-11-14; 758 protocols at or above $5M TVL. “Pre-token” means the snapshot records no token (gecko_id and symbol both null). Trading protocols are calibration comps only and are never ranked. Implied values are this model's own claim, not a prediction that a token will launch, and not financial advice.</p>
+  </footer>
+</main>
+</body>
+</html>
